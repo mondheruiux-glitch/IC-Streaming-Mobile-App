@@ -1,0 +1,163 @@
+@import "tailwindcss";
+@import "@fontsource-variable/geist";
+@import "@fontsource/cormorant-garamond/600.css";
+@import "@fontsource/cormorant-garamond/700.css";
+
+@theme {
+  --font-sans: "Geist Variable", "Geist", system-ui, -apple-system, sans-serif;
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --color-ink: #131015;
+  --color-surface: #19151c;
+  --color-card: #1e1a22;
+  --color-card-hi: #25202a;
+  --color-line: rgb(255 255 255 / 0.16);
+  --color-soft: rgb(255 255 255 / 0.84);
+  --color-muted: rgb(255 255 255 / 0.68);
+  --color-live: #f22949;
+  --color-brand: #ffcc05;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --tab-h: 56px;
+}
+
+@layer base {
+  * { -webkit-tap-highlight-color: transparent; }
+
+  html, body, #root {
+    height: 100%;
+    margin: 0;
+    background: var(--color-ink);
+    color: #fff;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior: none;
+  }
+
+  body { font-size: 15px; line-height: 22px; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; touch-action: manipulation; }
+  img { display: block; }
+  :focus-visible { outline: 2px solid #fff; outline-offset: 2px; border-radius: 6px; }
+}
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+.rail { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x proximity; padding: 0 16px; scroll-padding: 0 16px; overscroll-behavior-x: contain; }
+.rail > * { scroll-snap-align: start; flex: none; }
+
+.pressable { transition: transform 160ms var(--ease-out-soft), background-color 160ms var(--ease-out-soft); }
+.pressable:active { transform: scale(0.97); }
+
+/* Wide screens (desktop browsers): show the app as a phone-width column, centred.
+   transform on #root makes fixed-position children (tab bar, splash, intro) sit inside it. */
+@media (min-width: 500px) {
+  html, body { background: #0a090c; }
+  #root {
+    position: relative;
+    width: 100%;
+    max-width: 430px;
+    height: 100dvh;
+    margin: 0 auto;
+    overflow: hidden;
+    transform: translateZ(0);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.08), 0 24px 80px rgb(0 0 0 / 0.6);
+  }
+  html, body { overflow: hidden; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+
+@keyframes shimmer { from { background-position: -200% 0; } to { background-position: 200% 0; } }
+.skeleton { background: linear-gradient(90deg, #1e1a22 25%, #2a2431 50%, #1e1a22 75%); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; }
+
+/* Sign in backdrop and glass card (ported from website) */
+.auth-glass {
+  background: linear-gradient(152deg, rgb(255 255 255 / 0.17) 0%, rgb(255 255 255 / 0.07) 38%, rgb(16 18 24 / 0.44) 100%);
+  border: 1px solid rgb(255 255 255 / 0.25);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.44), 0 32px 90px rgb(0 0 0 / 0.68);
+  -webkit-backdrop-filter: blur(36px) saturate(190%);
+  backdrop-filter: blur(36px) saturate(190%);
+}
+@keyframes authDrift { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.auth-drift-left { animation: authDrift 70s linear infinite; }
+.auth-drift-right { animation: authDrift 90s linear infinite reverse; }
+@media (prefers-reduced-motion: reduce) { .auth-drift-left, .auth-drift-right { animation: none; } }
+
+/* Prayer sky (ported from website) */
+@keyframes weatherCloudDriftSlow {
+  0%, 100% {
+    transform: translate3d(-1.5%, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(2.5%, -0.8%, 0) scale(1.03);
+  }
+}
+
+@keyframes weatherCloudDriftAlt {
+  0%, 100% {
+    transform: translate3d(2%, 0, 0);
+  }
+  50% {
+    transform: translate3d(-2%, 1%, 0);
+  }
+}
+
+@keyframes weatherStarTwinkle {
+  0%, 100% {
+    opacity: 0.18;
+  }
+  50% {
+    opacity: 0.78;
+  }
+}
+
+@keyframes celestialGlowPrimary {
+  0%, 100% {
+    opacity: 0.65;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(0, -1.5%, 0) scale(1.06);
+  }
+}
+
+@keyframes celestialGlowSecondary {
+  0%, 100% {
+    opacity: 0.85;
+    transform: translate3d(-1%, 0.5%, 0) scale(1.04);
+  }
+  50% {
+    opacity: 0.3;
+    transform: translate3d(1.5%, -0.5%, 0) scale(0.97);
+  }
+}
+
+@keyframes celestialRayShimmer {
+  0%, 100% {
+    opacity: 0.62;
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    opacity: 0.92;
+    transform: rotate(1.2deg) scale(1.03);
+  }
+}
+
+.weather-cloud-drift-slow{animation:weatherCloudDriftSlow 28s ease-in-out infinite}
+.weather-cloud-drift-alt{animation:weatherCloudDriftAlt 36s ease-in-out infinite}
+.weather-star-twinkle{animation:weatherStarTwinkle 4.5s ease-in-out infinite}
+.celestial-glow-primary{animation:celestialGlowPrimary 9s ease-in-out infinite}
+.celestial-glow-secondary{animation:celestialGlowSecondary 12s ease-in-out infinite}
+.celestial-ray-shimmer{transform-origin:18% 12%;animation:celestialRayShimmer 10s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.weather-cloud-drift-slow,.weather-cloud-drift-alt,.weather-star-twinkle,.celestial-glow-primary,.celestial-glow-secondary,.celestial-ray-shimmer{animation:none}}
