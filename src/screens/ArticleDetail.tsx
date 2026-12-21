@@ -6,7 +6,6 @@ import { BackButton } from '../components/ui/StackHeader';
 import { useToast } from '../components/ui/Toast';
 import { SectionHead } from '../components/ui/primitives';
 import { sync } from '../data/api';
-import { useAuth } from '../lib/auth';
 import { useArticleComments, useArticleLikes, useSavedArticles } from '../lib/hooks';
 import { addComment, toggleArticleLike, toggleSavedArticle } from '../lib/store';
 
@@ -18,7 +17,6 @@ const ago = (t: number) => {
 export default function ArticleDetail() {
   const { id = '' } = useParams();
   const nav = useNavigate();
-  const { user } = useAuth();
   const article = sync.articleById.get(id);
   const likes = useArticleLikes();
   const saved = useSavedArticles();
@@ -59,7 +57,7 @@ export default function ArticleDetail() {
   const liked = likes.includes(id);
   const isSaved = saved.includes(id);
   const total = comments.reduce((n, c) => n + 1 + c.replies.length, 0);
-  const author = user?.displayName?.trim() || user?.email?.split('@')[0] || guest.trim();
+  const author = guest.trim();
 
   const share = async () => {
     const url = location.href;
@@ -139,7 +137,7 @@ export default function ArticleDetail() {
         </ul>
         <div className="sticky bottom-0 -mx-4 border-t border-line bg-surface px-4 pt-3">
           {replyTo && <p className="pb-2 text-[13px] text-muted">Replying… <button type="button" onClick={() => setReplyTo(undefined)} className="underline">cancel</button></p>}
-          {!user && <input value={guest} onChange={(e) => setGuest(e.target.value)} placeholder="Your name" aria-label="Your name" maxLength={40} className="mb-2 h-11 w-full rounded-full bg-card px-4 text-[16px] placeholder:text-muted focus:outline-none" />}
+          <input value={guest} onChange={(e) => setGuest(e.target.value)} placeholder="Your name" aria-label="Your name" maxLength={40} className="mb-2 h-11 w-full rounded-full bg-card px-4 text-[16px] placeholder:text-muted focus:outline-none" />
           <div className="flex items-end gap-2">
             <textarea value={text} onChange={(e) => setText(e.target.value)} rows={2} maxLength={800} placeholder="Add a respectful comment" aria-label="Comment" className="min-h-11 flex-1 resize-none rounded-lg bg-card px-4 py-2.5 text-[16px] placeholder:text-muted focus:outline-none" />
             <button type="button" onClick={submit} disabled={!text.trim() || !author} aria-label="Post comment" className="pressable flex h-11 w-11 items-center justify-center rounded-full bg-white text-ink disabled:opacity-40"><Send size={18} /></button>

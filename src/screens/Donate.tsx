@@ -3,8 +3,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ProgressBar, ScreenHeader, Segmented } from '../components/ui/primitives';
 import { BackButton } from '../components/ui/StackHeader';
-import { loadFirebase, useAuth } from '../lib/auth';
-import type { DonationCurrency, DonationFrequency, DonationPledgeRecord } from '../lib/firebase';
+
+type DonationCurrency = 'GBP' | 'USD' | 'EUR';
+type DonationFrequency = 'monthly' | 'one-time';
+interface DonationPledgeRecord { id: string; uid: string; frequency: DonationFrequency; currency: DonationCurrency; amount: number; giftAid: boolean; giftAidBonus: number; referenceCode: string; note: string; status: 'pledged'; createdAtMs: number }
 
 type Step = 'cadence' | 'amount' | 'focus' | 'review' | 'done';
 const STEPS: Array<Exclude<Step, 'done'>> = ['cadence', 'amount', 'focus', 'review'];
@@ -47,12 +49,10 @@ function loadDraft(): Draft {
 
 export default function Donate() {
   const nav = useNavigate();
-  const { user } = useAuth();
   const [d, setD] = useState(loadDraft);
   const [step, setStep] = useState<Step>(d.step);
-  const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [receipt, setReceipt] = useState<{ pledge: DonationPledgeRecord; saved: boolean } | null>(null);
+  const [receipt, setReceipt] = useState<DonationPledgeRecord | null>(null);
 
   useEffect(() => { if (step === 'done') return; try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ step, frequency: d.frequency, currency: d.currency, amountInput: d.amount, isCustomAmount: d.custom, focusId: d.focus, giftAid: d.giftAid, dedicationNote: d.note })); } catch { /* ignore */ } }, [d, step]);
 
@@ -82,23 +82,13 @@ export default function Donate() {
     setStep(step === 'cadence' || step === 'amount' ? 'focus' : STEPS[Math.min(STEPS.indexOf(step as Exclude<Step, 'done'>) + 1, 3)]);
   };
 
-  const confirm = async () => {
+  const confirm = () => {
     if (!valid) { setStep('amount'); return setError(`Please enter an amount between ${cfg.symbol}1 and ${cfg.symbol}100,000.`); }
-    setBusy(true); setError(null);
-    try {
-      if (user?.emailVerified) {
-        const fb = await loadFirebase();
-        const saved = await fb.saveDonationPledge(user, { frequency: d.frequency, currency: d.currency, amount, giftAid, note });
-        setReceipt({ pledge: saved, saved: true });
-      } else {
-        const suffix = Math.random().toString(36).slice(2, 6).toUpperCase().padEnd(4, 'X');
-        setReceipt({ saved: false, pledge: { id: `plg_${Date.now()}`, uid: user?.uid || 'guest', frequency: d.frequency, currency: d.currency, amount, giftAid, giftAidBonus: bonus, referenceCode: `IC-${new Date().getFullYear()}-${suffix}`, note, status: 'pledged', createdAtMs: Date.now() } });
-      }
-      sessionStorage.removeItem(DRAFT_KEY);
-      setStep('done');
-    } catch (e) {
-      setError(e instanceof Error && !e.message.startsWith('{') ? e.message : 'We could not save your pledge. Please try again.');
-    } finally { setBusy(false); }
+    setError(null);
+    const suffix = Math.random().toString(36).slice(2, 6).toUpperCase().padEnd(4, 'X');
+    setReceipt({ id: `plg_${Date.now()}`, uid: 'device', frequency: d.frequency, currency: d.currency, amount, giftAid, giftAidBonus: bonus, referenceCode: `IC-${new Date().getFullYear()}-${suffix}`, note, status: 'pledged', createdAtMs: Date.now() });
+    sessionStorage.removeItem(DRAFT_KEY);
+    setStep('done');
   };
 
   const downloadReceipt = (p: DonationPledgeRecord) => {
@@ -187,7 +177,7 @@ export default function Donate() {
               <label className="flex items-start gap-3 rounded-lg bg-card p-4 text-[14px] leading-5 text-soft"><input type="checkbox" checked={d.giftAid} onChange={(e) => set({ giftAid: e.target.checked })} className="mt-0.5 h-5 w-5 accent-[#ffcc05]" />I am a UK taxpayer and want Islam Channel to reclaim Gift Aid on this pledge.</label>
             )}
             <textarea value={d.note} onChange={(e) => set({ note: e.target.value.slice(0, 180) })} rows={2} placeholder="Dedication or note (optional)" aria-label="Dedication or note" className="w-full resize-none rounded-lg bg-card px-4 py-3 text-[16px] placeholder:text-muted focus:outline-none" />
-            <p className="text-[13px] leading-5 text-muted">This records your pledge only. <strong className="font-semibold text-soft">No payment is taken.</strong>{' '}{user?.emailVerified ? 'It will be saved to your account.' : 'Sign in with a verified email to save it to your account; otherwise you get a receipt on this device only.'}</p>
+            <p className="text-[13px] leading-5 text-muted">This records your pledge only. <strong className="font-semibold text-soft">No payment is taken.</strong>{' '}Your receipt is kept on this device.</p>
           </div>
         )}
 
@@ -196,12 +186,11 @@ export default function Donate() {
             <div className="rounded-lg bg-card p-5 text-center">
               <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-white text-ink"><Check size={26} /></span>
               <p className="mt-3 text-[15px] text-soft">Your pledge of</p>
-              <p className="text-[34px] font-semibold leading-10">{money(receipt.pledge.amount, receipt.pledge.currency)}{receipt.pledge.frequency === 'monthly' ? '/mo' : ''}</p>
-              <p className="mt-1 text-[13px] text-muted">Reference {receipt.pledge.referenceCode}</p>
-              <p className="mt-3 text-[13px] text-muted">{receipt.saved ? 'Saved to your account.' : 'Receipt kept on this device only. No payment was taken.'}</p>
+              <p className="text-[34px] font-semibold leading-10">{money(receipt.amount, receipt.currency)}{receipt.frequency === 'monthly' ? '/mo' : ''}</p>
+              <p className="mt-1 text-[13px] text-muted">Reference {receipt.referenceCode}</p>
+              <p className="mt-3 text-[13px] text-muted">Receipt kept on this device only. No payment was taken.</p>
             </div>
-            <button type="button" onClick={() => downloadReceipt(receipt.pledge)} className="pressable flex h-12 w-full items-center justify-center gap-2 rounded-full bg-card text-[15px] font-medium"><Download size={18} /> Download receipt</button>
-            {!receipt.saved && !user && <button type="button" onClick={() => nav('/account')} className="pressable h-12 w-full rounded-full bg-card text-[15px] font-medium">Sign in to save pledges</button>}
+            <button type="button" onClick={() => downloadReceipt(receipt)} className="pressable flex h-12 w-full items-center justify-center gap-2 rounded-full bg-card text-[15px] font-medium"><Download size={18} /> Download receipt</button>
           </div>
         )}
 
@@ -214,8 +203,8 @@ export default function Donate() {
         ) : (
           <>
             {idx > 0 && <button type="button" onClick={() => { setError(null); setStep(STEPS[idx - 1]); }} className="pressable h-12 w-24 rounded-full bg-card text-[15px] font-medium">Back</button>}
-            <button type="button" disabled={busy} onClick={step === 'review' ? () => void confirm() : next} className={`pressable h-12 flex-1 rounded-full text-[16px] font-semibold text-ink disabled:opacity-60 ${step === 'review' ? 'bg-brand' : 'bg-white'}`}>
-              {step === 'review' ? (busy ? 'Saving…' : 'Confirm pledge') : 'Continue'}
+            <button type="button" onClick={step === 'review' ? confirm : next} className={`pressable h-12 flex-1 rounded-full text-[16px] font-semibold text-ink ${step === 'review' ? 'bg-brand' : 'bg-white'}`}>
+              {step === 'review' ? 'Confirm pledge' : 'Continue'}
             </button>
           </>
         )}

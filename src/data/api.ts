@@ -1,5 +1,5 @@
 // Data layer. Screens only talk to this module, so the static JSON below can be
-// swapped for Firebase / a CMS later without touching any UI code.
+// swapped for a CMS later without touching any UI code.
 import catalogSectionsJson from './catalogSections.json';
 import metaOverridesJson from './catalogMetaOverrides.json';
 import heroJson from './cinemaHeroSlides.json';

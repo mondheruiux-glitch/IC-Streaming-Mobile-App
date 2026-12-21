@@ -1,7 +1,6 @@
 import { BookOpen, ChevronRight, Clock, Heart, ListVideo, Settings as Cog, UserRound } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { sync } from '../data/api';
-import { useAuth } from '../lib/auth';
 import { useMyList, useSavedArticles } from '../lib/hooks';
 import { usePrayer } from '../lib/usePrayer';
 import { PrayerCard } from '../components/prayer/PrayerHero';
@@ -9,12 +8,11 @@ import { SectionHead } from '../components/ui/primitives';
 
 export default function More() {
   const nav = useNavigate();
-  const { user } = useAuth();
   const list = useMyList();
   const savedArticles = useSavedArticles();
   const { active, day, settings } = usePrayer();
 
-  const name = user ? user.displayName?.trim() || user.email?.split('@')[0] || 'Account' : null;
+  const name = null as string | null; // accounts are not available yet
   const rows = [
     { to: '/prayer', label: 'Prayer & Adhkar', Icon: Clock },
     { to: '/articles', label: 'Articles', Icon: BookOpen },
@@ -35,7 +33,7 @@ export default function More() {
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-[17px] font-semibold">{name ?? 'Sign in'}</span>
-          <span className="block truncate text-[13px] text-muted">{user ? user.email : 'Save your list and sync your pledges'}</span>
+          <span className="block truncate text-[13px] text-muted">Saved on this device</span>
         </span>
         <ChevronRight size={20} className="text-muted" />
       </button>
