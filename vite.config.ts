@@ -28,7 +28,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,woff2}'],
-        navigateFallbackDenylist: [/^\/assets\/islamchannel\//],
+        navigateFallbackDenylist: [/^\/assets\/islamchannel\//, /^\/case-study/],
+        globIgnores: ['case-study/**'],
         runtimeCaching: [
           {
             urlPattern: ({ url }) => url.pathname.startsWith('/assets/islamchannel/'),
