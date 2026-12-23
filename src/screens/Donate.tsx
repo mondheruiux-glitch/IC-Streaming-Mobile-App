@@ -29,7 +29,7 @@ const money = (n: number, c: DonationCurrency) => `${CUR[c].symbol}${n.toFixed(2
 
 interface Draft { step: Exclude<Step, 'done'>; frequency: DonationFrequency; currency: DonationCurrency; amount: string; custom: boolean; focus: string; giftAid: boolean; note: string }
 function loadDraft(): Draft {
-  const base: Draft = { step: 'cadence', frequency: 'monthly', currency: 'GBP', amount: '10', custom: false, focus: 'most-needed', giftAid: true, note: '' };
+  const base: Draft = { step: 'cadence', frequency: 'monthly', currency: 'GBP', amount: '10', custom: false, focus: 'most-needed', giftAid: false, note: '' };
   try {
     const p = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || 'null');
     if (!p) return base;
@@ -41,7 +41,7 @@ function loadDraft(): Draft {
       amount: typeof (p.amountInput ?? p.amount) === 'string' && (p.amountInput ?? p.amount).trim() ? p.amountInput ?? p.amount : base.amount,
       custom: !!(p.isCustomAmount ?? p.custom),
       focus: PILLARS.some((x) => x.id === (p.focusId ?? p.focus)) ? p.focusId ?? p.focus : base.focus,
-      giftAid: typeof p.giftAid === 'boolean' ? p.giftAid : currency === 'GBP',
+      giftAid: typeof p.giftAid === 'boolean' ? p.giftAid : false,
       note: typeof (p.dedicationNote ?? p.note) === 'string' ? (p.dedicationNote ?? p.note).slice(0, 180) : '',
     };
   } catch { return base; }
