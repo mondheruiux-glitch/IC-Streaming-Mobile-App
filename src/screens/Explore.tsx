@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { BottomSheet } from '../components/ui/BottomSheet';
 import { AppHeader } from '../components/ui/AppHeader';
-import { CategoryTile, PosterCard } from '../components/ui/cards';
+import { CategoryTile, ShowCard } from '../components/ui/cards';
 import { Chip, SectionHead } from '../components/ui/primitives';
 import { api, sync } from '../data/api';
 import type { Programme } from '../data/types';
@@ -311,8 +311,8 @@ export default function Explore() {
                 <button type="button" onClick={() => go({ format: undefined, len: undefined, sort: undefined })} className="mt-4 h-11 rounded-full bg-white px-6 text-[15px] font-semibold text-ink">Clear filters</button>
               </div>
             ) : (
-              <div className="grid grid-cols-3 gap-x-2.5 gap-y-4 px-4">
-                {results.slice(0, shown).map((p) => <PosterCard key={p.id} prog={p} width="100%" />)}
+              <div className="grid grid-cols-2 gap-x-3 gap-y-5 px-4">
+                {results.slice(0, shown).map((p) => <ShowCard key={p.id} prog={p} compact subtitle={p.footPrimary} />)}
               </div>
             )}
           </>

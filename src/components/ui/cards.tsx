@@ -5,25 +5,6 @@ import { toggleInList } from '../../lib/store';
 import { useMyList } from '../../lib/hooks';
 import { ProgressBar } from './primitives';
 
-export function PosterCard({ prog, width = 132 }: { prog: Programme; width?: number | string }) {
-  const nav = useNavigate();
-  return (
-    <button
-      type="button"
-      onClick={() => nav(`/detail/${prog.id}`)}
-      className="pressable text-left"
-      style={{ width }}
-      aria-label={prog.title}
-    >
-      <div className="relative aspect-[2/3] overflow-hidden rounded-md bg-card">
-        <img src={prog.image} alt="" loading="lazy" className="h-full w-full object-cover" style={{ objectPosition: prog.crop }} />
-      </div>
-      <p className="mt-2 line-clamp-2 text-[14px] font-medium leading-5">{prog.posterTitle}</p>
-      <p className="line-clamp-1 text-[12px] text-muted">{prog.footPrimary}</p>
-    </button>
-  );
-}
-
 export function LandscapeCard({
   prog, subtitle, progressPct, width = 240, onClick,
 }: { prog: Programme; subtitle?: string; progressPct?: number; width?: number | string; onClick?: () => void }) {
@@ -67,8 +48,8 @@ export function ListButton({ id, label = false }: { id: string; label?: boolean 
   );
 }
 
-/** Landscape card used by Continue Watching / Top 10 / New Episodes: round "+" (My List), optional ▶ and rank badge. */
-export function ShowCard({ prog, title, subtitle, progressPct, rank, play, width = 280, onOpen }: { prog: Programme; title?: string; subtitle?: string; progressPct?: number; rank?: number; play?: boolean; width?: number | string; onOpen?: () => void }) {
+/** 16:9 show card (our artwork is 1920×1080): round "+" (My List), optional ▶ and rank badge. `compact` is for two-column grids: no "+", it would cover the artwork title. */
+export function ShowCard({ prog, title, subtitle, progressPct, rank, play, compact = false, width = compact ? '100%' : 280, onOpen }: { prog: Programme; title?: string; subtitle?: string; progressPct?: number; rank?: number; play?: boolean; compact?: boolean; width?: number | string; onOpen?: () => void }) {
   const nav = useNavigate();
   const list = useMyList();
   const on = list.includes(prog.id);
@@ -78,14 +59,14 @@ export function ShowCard({ prog, title, subtitle, progressPct, rank, play, width
       <div className="relative aspect-video overflow-hidden rounded-lg bg-card">
         <img src={prog.image} alt="" loading="lazy" className="h-full w-full object-cover" style={{ objectPosition: prog.crop }} />
         {rank !== undefined && <span aria-hidden="true" className="absolute left-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-full border border-white/70 bg-black/55 text-[14px] font-semibold backdrop-blur">{rank}</span>}
-        <button type="button" aria-label={on ? 'Remove from My List' : 'Add to My List'} aria-pressed={on} onClick={(e) => { e.stopPropagation(); toggleInList(prog.id); }} className="absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-full bg-black/55 backdrop-blur">
+        {!compact && <button type="button" aria-label={on ? 'Remove from My List' : 'Add to My List'} aria-pressed={on} onClick={(e) => { e.stopPropagation(); toggleInList(prog.id); }} className="absolute right-2.5 top-2.5 flex h-8 w-8 items-center justify-center rounded-full bg-black/55 backdrop-blur">
           {on ? <Check size={17} /> : <Plus size={17} />}
-        </button>
+        </button>}
         {play && <span aria-hidden="true" className="absolute bottom-3 right-3 flex h-10 w-10 items-center justify-center rounded-full bg-white text-ink"><Play size={18} fill="currentColor" /></span>}
         {progressPct !== undefined && <div className="absolute inset-x-0 bottom-0"><ProgressBar pct={progressPct} className="h-1 rounded-none" /></div>}
       </div>
-      <p className="mt-2 line-clamp-1 text-[16px] font-semibold">{title ?? prog.title}</p>
-      {subtitle && <p className="line-clamp-1 text-[13px] text-muted">{subtitle}</p>}
+      <p className={compact ? 'mt-2 line-clamp-2 text-[14px] font-semibold leading-[18px]' : 'mt-2 line-clamp-1 text-[16px] font-semibold'}>{title ?? prog.title}</p>
+      {subtitle && <p className={`line-clamp-1 text-muted ${compact ? 'mt-0.5 text-[12px]' : 'text-[13px]'}`}>{subtitle}</p>}
     </div>
   );
 }

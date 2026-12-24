@@ -1,6 +1,6 @@
 import { Settings as Cog } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { PosterCard, ShowCard } from '../components/ui/cards';
+import { ShowCard } from '../components/ui/cards';
 import { ScreenHeader, SectionHead } from '../components/ui/primitives';
 import { sync } from '../data/api';
 import { useMyList, useProgress, useSavedArticles } from '../lib/hooks';
@@ -44,7 +44,7 @@ export default function MyList() {
       <section aria-label="Saved programmes">
         <SectionHead title="Saved Programmes" />
         {shows.length ? (
-          <div className="grid grid-cols-2 gap-x-3 gap-y-5 px-4">{shows.map((p) => <PosterCard key={p!.id} prog={p!} width="100%" />)}</div>
+          <div className="grid grid-cols-2 gap-x-3 gap-y-5 px-4">{shows.map((p) => <ShowCard key={p!.id} prog={p!} compact subtitle={p!.footPrimary} />)}</div>
         ) : total === 0 ? (
           <div className="mx-4 rounded-lg border border-line bg-card px-6 py-10 text-center">
             <p className="text-[17px] font-semibold">Your list is empty</p>

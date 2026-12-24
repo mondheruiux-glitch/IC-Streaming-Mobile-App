@@ -6,7 +6,7 @@ import type { Programme } from '../data/types';
 import { DailymotionPlayer } from '../components/player/DailymotionPlayer';
 import { AppHeader } from '../components/ui/AppHeader';
 import { LiveInfo } from '../components/ui/LiveInfo';
-import { ListButton, PosterCard, ShowCard, Top10Rail } from '../components/ui/cards';
+import { ListButton, ShowCard, Top10Rail } from '../components/ui/cards';
 import { InstallPrompt } from '../components/ui/InstallPrompt';
 import { LiveBadge, SectionHead } from '../components/ui/primitives';
 import { LIVE_VIDEO_ID } from '../data/api';
@@ -123,7 +123,7 @@ export default function Home({ active }: { active: boolean }) {
             <div className="rail no-scrollbar">
               {section.items.map((it) => {
                 const prog = sync.getProgramme(it.id);
-                return prog ? <PosterCard key={it.id} prog={prog} /> : null;
+                return prog ? <ShowCard key={it.id} prog={prog} subtitle={prog.footPrimary} /> : null;
               })}
             </div>
           </section>

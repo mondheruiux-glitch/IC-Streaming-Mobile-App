@@ -2,7 +2,7 @@ import { Check, ChevronDown, Play, Plus, Share2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { BottomSheet } from '../components/ui/BottomSheet';
-import { PosterCard } from '../components/ui/cards';
+import { ShowCard } from '../components/ui/cards';
 import { BackButton } from '../components/ui/StackHeader';
 import { useToast } from '../components/ui/Toast';
 import { ProgressBar } from '../components/ui/primitives';
@@ -159,7 +159,7 @@ export default function ShowDetail() {
       {tab === 'more' && (
         <section aria-label="More like this" className="px-4 pt-4">
           {related.length ? (
-            <div className="grid grid-cols-3 gap-x-2.5 gap-y-4">{related.map((p) => <PosterCard key={p.id} prog={p} width="100%" />)}</div>
+            <div className="grid grid-cols-2 gap-x-3 gap-y-5">{related.map((p) => <ShowCard key={p.id} prog={p} compact subtitle={p.footPrimary} />)}</div>
           ) : <p className="py-10 text-center text-muted">Nothing similar yet.</p>}
         </section>
       )}
